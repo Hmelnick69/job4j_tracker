@@ -7,11 +7,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import ru.job4j.action.*;
+import ru.job4j.collection.ItemAscByName;
+import ru.job4j.collection.ItemDescByName;
 import ru.job4j.input.Input;
 import ru.job4j.input.MockInput;
 import ru.job4j.output.Output;
 import ru.job4j.output.StubOutput;
-
+import java.util.Arrays;
 import java.util.List;
 
 @Execution(ExecutionMode.CONCURRENT)
@@ -26,7 +28,7 @@ class StartUITest {
         List<UserAction> actions = List.of(
                 new CreateAction(output),
                 new ExitAction(output)
-                );
+        );
         new StartUI(output).init(input, tracker, actions);
         var request = "New name";
         var result = tracker.findByName(request);
@@ -205,7 +207,7 @@ class StartUITest {
     void whenInvalidExit() {
         Output output = new StubOutput();
         Input input = new MockInput(
-                new String[] {"1", "0"}
+                new String[]{"1", "0"}
         );
         Tracker tracker = new Tracker();
         List<UserAction> actions = List.of(
@@ -221,5 +223,27 @@ class StartUITest {
                         + "0. Завершить программу" + ln
                         + "=== Завершение программы ===" + ln
         );
+    }
+
+    @Test
+        void sortItemsAsc() {
+        Item first = new Item(1, "B");
+        Item second = new Item(4, "C");
+        Item third = new Item(6, "A");
+            List<Item> items = Arrays.asList(first, second, third);
+            List<Item> expected = Arrays.asList(third, first, second);
+            items.sort(new ItemAscByName());
+            assertThat(items).isEqualTo(expected);
+    }
+
+    @Test
+    void sortItemsDesc() {
+        Item first = new Item(1, "B");
+        Item second = new Item(4, "C");
+        Item third = new Item(6, "A");
+        List<Item> items = Arrays.asList(first, second, third);
+        List<Item> expected = Arrays.asList(second, first, third);
+        items.sort(new ItemDescByName());
+        assertThat(items).isEqualTo(expected);
     }
 }
